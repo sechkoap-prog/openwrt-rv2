@@ -39,9 +39,11 @@ jobs:
       - name: Create config
         run: |
           cd openwrt
-          DEV=$(grep -rho 'define Device/[^ ]*rv2[^ ]*' target/linux/spacemit/image/ | head -1 | sed 's#define Device/##')
-          echo "Device profile: $DEV"
-          test -n "$DEV"
+          # В PR #23231 один общий профиль "generic" на все платы K1 (RV2, R2S, BPI-F3, Jupiter...),
+          # нужный dtb U-Boot выбирает сам. Проверяем, что RV2 в списке.
+          DEV=generic
+          grep -q 'xunlong,orangepi-rv2' target/linux/spacemit/image/k1.mk
+          echo "Device profile: $DEV (поддерживает xunlong,orangepi-rv2)"
 
           cat > .config <<EOF
           CONFIG_TARGET_spacemit=y
@@ -85,6 +87,11 @@ jobs:
           make defconfig
           grep '_DEVICE_.*=y' .config
           grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
+          MISSING=""
+          for p in kmod-amneziawg amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au; do
+            grep -q "^CONFIG_PACKAGE_$p=y" .config || MISSING="$MISSING $p"
+          done
+          if [ -n "$MISSING" ]; then echo "##[warning]Не попали в конфиг:$MISSING"; else echo "Все ключевые пакеты на месте"; fi
 
       - name: Download sources
         run: |

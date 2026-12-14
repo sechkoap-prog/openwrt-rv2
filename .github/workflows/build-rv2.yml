@@ -67,13 +67,24 @@ jobs:
           CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
           CONFIG_PACKAGE_kmod-usb-serial-option=y
           CONFIG_PACKAGE_kmod-rtw88-8821au=y
+          CONFIG_PACKAGE_ucode=y
+          CONFIG_PACKAGE_ucode-mod-fs=y
+          CONFIG_PACKAGE_ucode-mod-uci=y
+          CONFIG_PACKAGE_ucode-mod-zlib=y
+          CONFIG_PACKAGE_xray-core=y
+          CONFIG_PACKAGE_kmod-nft-tproxy=y
+          CONFIG_PACKAGE_ksmbd-server=y
+          CONFIG_PACKAGE_block-mount=y
+          CONFIG_PACKAGE_wpad-basic-mbedtls=y
+          CONFIG_PACKAGE_curl=y
+          CONFIG_PACKAGE_luci-i18n-base-ru=y
           CONFIG_PACKAGE_nano=y
           CONFIG_PACKAGE_htop=y
           EOF
 
           make defconfig
           grep '_DEVICE_.*=y' .config
-          grep -E 'kmod-amneziawg|tailscale|kmod-rtw88-8821au' .config || true
+          grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
 
       - name: Download sources
         run: |

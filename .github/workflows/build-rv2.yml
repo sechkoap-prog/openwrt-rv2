@@ -35,6 +35,12 @@ jobs:
           echo "src-git amneziawg https://github.com/amnezia-vpn/amneziawg-openwrt.git" >> feeds.conf.default
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          # Ядро 6.18 + GCC 15: исходники WireGuard от Amnezia падают на -Werror (missing-prototypes)
+          sed -i 's/EXTRA_CFLAGS="$(BUILDFLAGS)"/EXTRA_CFLAGS="$(BUILDFLAGS) -Wno-error"/' feeds/amneziawg/kmod-amneziawg/Makefile
+          grep -n 'EXTRA_CFLAGS' feeds/amneziawg/kmod-amneziawg/Makefile
+          # apk (OpenWrt main) не принимает версию вида 0.0.1-1 — разносим на PKG_VERSION + PKG_RELEASE
+          sed -i 's/^PKG_VERSION:=0.0.1-1$/PKG_VERSION:=0.0.1\nPKG_RELEASE:=1/' feeds/amneziawg/luci-proto-amneziawg/Makefile
+          grep -n '^PKG_VERSION\|^PKG_RELEASE' feeds/amneziawg/luci-proto-amneziawg/Makefile
 
       - name: Create config
         run: |
@@ -96,7 +102,7 @@ jobs:
       - name: Download sources
         run: |
           cd openwrt
-          make download -j8 || make download -j1 V=s
+          make download -j8 || make download -j8 || make download -j1 V=s
 
       - name: Build
         run: |

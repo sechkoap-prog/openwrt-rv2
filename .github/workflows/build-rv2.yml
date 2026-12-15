@@ -159,12 +159,16 @@ jobs:
           DTS=$(ls -d build_dir/target-*/linux-spacemit_k1/linux-*/arch/riscv/boot/dts/spacemit/k1-orangepi-rv2.dts)
           LDIR=${DTS%/arch/riscv/*}
           echo "DTS: $DTS"
-          grep -q 'rv2-wifi-pwrseq' "$DTS" || cat "$GITHUB_WORKSPACE/rv2/rv2-wifi.dtsi" >> "$DTS"
+          # Встроенный Wi-Fi (rv2/rv2-wifi.dtsi) ВЫКЛЮЧЕН: с ним плата уходила в перезагрузку по кругу.
+          # Включить обратно: RV2_ONBOARD_WIFI=1
+          if [ "${RV2_ONBOARD_WIFI:-0}" = "1" ]; then
+            grep -q 'rv2-wifi-pwrseq' "$DTS" || cat "$GITHUB_WORKSPACE/rv2/rv2-wifi.dtsi" >> "$DTS"
+          fi
           # Быстрая проверка, что DTS собирается (иначе упадём только в самом конце)
           cpp -nostdinc -I "$(dirname $DTS)" -I "$LDIR/include" -I "$LDIR/scripts/dtc/include-prefixes" \
             -undef -D__DTS__ -x assembler-with-cpp "$DTS" > /tmp/rv2.dts.pp
           dtc -q -I dts -O dtb -o /tmp/rv2.dtb /tmp/rv2.dts.pp
-          fdtget /tmp/rv2.dtb /soc/storage-bus/mmc@d4280800/wifi@1 compatible
+          if [ "${RV2_ONBOARD_WIFI:-0}" = "1" ]; then fdtget /tmp/rv2.dtb /soc/storage-bus/mmc@d4280800/wifi@1 compatible; fi
           make -j$(nproc) target/compile || make -j1 V=s target/compile
           make -j1 V=s package/feeds/amneziawg/kmod-amneziawg/compile
 

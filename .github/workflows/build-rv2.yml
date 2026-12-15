@@ -116,6 +116,7 @@ jobs:
           # Встроенный Wi-Fi RV2: AP6256 (BCM43456) на SDIO
           CONFIG_PACKAGE_kmod-brcmfmac=y
           CONFIG_BRCMFMAC_SDIO=y
+          CONFIG_PACKAGE_usb-modeswitch=y
           CONFIG_PACKAGE_nano=y
           CONFIG_PACKAGE_htop=y
           EOF
@@ -124,7 +125,7 @@ jobs:
           grep '_DEVICE_.*=y' .config
           grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
           MISSING=""
-          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au kmod-rtw88-8822bu; do
+          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au kmod-rtw88-8822bu kmod-mt76x2u usb-modeswitch; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || MISSING="$MISSING $p"
           done
           if [ -n "$MISSING" ]; then echo "##[warning]Не попали в конфиг:$MISSING"; else echo "Все ключевые пакеты на месте"; fi
@@ -137,6 +138,10 @@ jobs:
       - name: Add firmware for onboard Wi-Fi (AP6256 / BCM43456)
         run: |
           cd openwrt
+          # Свои файлы прошивки из репозитория (usbmode для MediaTek-свистков и т.п.)
+          mkdir -p files
+          cp -a "$GITHUB_WORKSPACE/rv2/files/." files/
+          chmod +x files/etc/hotplug.d/usb/* 2>/dev/null || true
           mkdir -p files/lib/firmware/brcm
           # armbian/firmware, зафиксированный коммит; .txt — NVRAM именно для модуля AP6256
           FW=https://raw.githubusercontent.com/armbian/firmware/316863bcae02ba6829e65f479e35cac8ebf4d657/brcm

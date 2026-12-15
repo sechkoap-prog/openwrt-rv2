@@ -1,0 +1,13 @@
+{
+	"messages": [ ],
+	"devices": {
+		"0e8d:2870": {
+			"*": {
+				"t_vendor": 3725,
+				"t_product": [ 30226, 30224, 30307, 31073 ],
+				"mode": "StandardEject",
+				"msg": [ ]
+			}
+		}
+	}
+}

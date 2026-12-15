@@ -1,0 +1,11 @@
+#!/bin/sh
+# MediaTek Wi-Fi dongles (MT7612U, MT7610U, MT7663U, MT7921AU...) start as a
+# virtual CD-ROM 0e8d:2870 with the Windows driver. Eject it -> real Wi-Fi ID.
+[ "$ACTION" = "add" ] || exit 0
+case "$PRODUCT" in
+	e8d/2870/*)
+		logger -t rv2-modeswitch "MediaTek CD-ROM mode $DEVICENAME, switching to Wi-Fi"
+		sleep 1
+		usbmode -s -v -c /etc/usb-mode-rv2.json 2>&1 | logger -t rv2-modeswitch
+		;;
+esac

@@ -62,6 +62,9 @@ jobs:
           CONFIG_PACKAGE_luci=y
           CONFIG_PACKAGE_luci-ssl=y
           CONFIG_PACKAGE_kmod-amneziawg=y
+          # В ядре 6.18 крипто-библиотеки (chacha20poly1305, curve25519) скрытые и включаются
+          # только через select от CONFIG_WIREGUARD — без него amneziawg.ko не линкуется
+          CONFIG_PACKAGE_kmod-wireguard=y
           CONFIG_PACKAGE_amneziawg-tools=y
           CONFIG_PACKAGE_luci-proto-amneziawg=y
           CONFIG_PACKAGE_kmod-tun=y
@@ -98,7 +101,7 @@ jobs:
           grep '_DEVICE_.*=y' .config
           grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
           MISSING=""
-          for p in kmod-amneziawg amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au; do
+          for p in kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || MISSING="$MISSING $p"
           done
           if [ -n "$MISSING" ]; then echo "##[warning]Не попали в конфиг:$MISSING"; else echo "Все ключевые пакеты на месте"; fi
@@ -107,6 +110,13 @@ jobs:
         run: |
           cd openwrt
           make download -j8 || make download -j8 || make download -j1 V=s
+
+      - name: Build toolchain, kernel and AmneziaWG first (fail fast)
+        run: |
+          cd openwrt
+          make -j$(nproc) tools/install toolchain/install || make -j1 V=s tools/install toolchain/install
+          make -j$(nproc) target/compile || make -j1 V=s target/compile
+          make -j1 V=s package/feeds/amneziawg/kmod-amneziawg/compile
 
       - name: Build
         run: |

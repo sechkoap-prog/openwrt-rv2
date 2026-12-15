@@ -85,7 +85,23 @@ jobs:
           CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=y
           CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
           CONFIG_PACKAGE_kmod-usb-serial-option=y
+          # Драйверы USB Wi-Fi-свистков (kmod потом не доставить — вшиваем)
           CONFIG_PACKAGE_kmod-rtw88-8821au=y
+          CONFIG_PACKAGE_kmod-rtw88-8822bu=y
+          CONFIG_PACKAGE_kmod-rtw88-8822cu=y
+          CONFIG_PACKAGE_kmod-rtw88-8821cu=y
+          CONFIG_PACKAGE_kmod-rtw88-8812au=y
+          CONFIG_PACKAGE_kmod-rtw88-8814au=y
+          CONFIG_PACKAGE_kmod-rtw88-8723du=y
+          CONFIG_PACKAGE_kmod-rtl8xxxu=y
+          CONFIG_PACKAGE_kmod-mt76x0u=y
+          CONFIG_PACKAGE_kmod-mt76x2u=y
+          CONFIG_PACKAGE_kmod-mt7663u=y
+          CONFIG_PACKAGE_kmod-mt7921u=y
+          CONFIG_PACKAGE_kmod-mt7925u=y
+          CONFIG_PACKAGE_kmod-ath9k-htc=y
+          CONFIG_PACKAGE_kmod-carl9170=y
+          CONFIG_PACKAGE_kmod-rt2800-usb=y
           CONFIG_PACKAGE_ucode=y
           CONFIG_PACKAGE_ucode-mod-fs=y
           CONFIG_PACKAGE_ucode-mod-uci=y
@@ -108,7 +124,7 @@ jobs:
           grep '_DEVICE_.*=y' .config
           grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
           MISSING=""
-          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au; do
+          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au kmod-rtw88-8822bu; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || MISSING="$MISSING $p"
           done
           if [ -n "$MISSING" ]; then echo "##[warning]Не попали в конфиг:$MISSING"; else echo "Все ключевые пакеты на месте"; fi

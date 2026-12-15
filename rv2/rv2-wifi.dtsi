@@ -1,0 +1,61 @@
+
+/* ---- Onboard AP6256 (BCM43456) Wi-Fi on SDIO (sdh1), added by openwrt-rv2 workflow ---- */
+/* Pins/GPIO taken from Orange Pi vendor DTS k1-x_orangepi-rv2.dts:                        */
+/*   sdhci1 @ 0xd4280800 irq 100, mmc2 pins GPIO15..20 func1 1.8V, WL_REG_ON = GPIO67 high  */
+/ {
+	rv2_wifi_pwrseq: rv2-wifi-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <&gpio K1_GPIO(67) GPIO_ACTIVE_LOW>;
+		post-power-on-delay-ms = <200>;
+	};
+};
+
+&pinctrl {
+	rv2_sdio_cfg: rv2-sdio-cfg {
+		sdio-pins {
+			pinmux = <K1_PADCONF(15, 1)>,	/* mmc2_d3 */
+				 <K1_PADCONF(16, 1)>,	/* mmc2_d2 */
+				 <K1_PADCONF(17, 1)>,	/* mmc2_d1 */
+				 <K1_PADCONF(18, 1)>,	/* mmc2_d0 */
+				 <K1_PADCONF(19, 1)>,	/* mmc2_cmd */
+				 <K1_PADCONF(20, 1)>;	/* mmc2_clk */
+			bias-pull-up = <1>;
+			drive-strength = <21>;
+			power-source = <1800>;
+		};
+	};
+};
+
+&{/soc/storage-bus} {
+	rv2_sdio: mmc@d4280800 {
+		compatible = "spacemit,k1-sdhci";
+		reg = <0x0 0xd4280800 0x0 0x200>;
+		clocks = <&syscon_apmu CLK_SDH_AXI>,
+			 <&syscon_apmu CLK_SDH1>;
+		clock-names = "core", "io";
+		resets = <&syscon_apmu RESET_SDH_AXI>,
+			 <&syscon_apmu RESET_SDH1>;
+		reset-names = "axi", "sdh";
+		interrupts = <100>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&rv2_sdio_cfg>;
+		bus-width = <4>;
+		non-removable;
+		no-mmc;
+		no-sd;
+		cap-sd-highspeed;
+		max-frequency = <50000000>;
+		keep-power-in-suspend;
+		mmc-pwrseq = <&rv2_wifi_pwrseq>;
+		vmmc-supply = <&buck4_3v3>;
+		vqmmc-supply = <&buck3_1v8>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		wifi@1 {
+			compatible = "brcm,bcm43456-fmac", "brcm,bcm4329-fmac";
+			reg = <1>;
+		};
+	};
+};

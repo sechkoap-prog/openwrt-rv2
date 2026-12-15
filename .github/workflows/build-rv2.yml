@@ -35,9 +35,13 @@ jobs:
           echo "src-git amneziawg https://github.com/amnezia-vpn/amneziawg-openwrt.git" >> feeds.conf.default
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          # Ядро 6.18 + GCC 15: исходники WireGuard от Amnezia падают на -Werror (missing-prototypes)
-          sed -i 's/EXTRA_CFLAGS="$(BUILDFLAGS)"/EXTRA_CFLAGS="$(BUILDFLAGS) -Wno-error"/' feeds/amneziawg/kmod-amneziawg/Makefile
-          grep -n 'EXTRA_CFLAGS' feeds/amneziawg/kmod-amneziawg/Makefile
+          # Ядро 6.18 собирает модули с -Werror=missing-prototypes. В патче Amnezia функция
+          # wg_get_random_u32_inclusive объявлена без прототипа и используется только в send.c —
+          # делаем её static; плюс на всякий случай отключаем это предупреждение для всего модуля.
+          sed -i 's/^+u32 wg_get_random_u32_inclusive(/+static u32 wg_get_random_u32_inclusive(/' feeds/amneziawg/kmod-amneziawg/files/000-initial-amneziawg.patch
+          grep -n 'wg_get_random_u32_inclusive(u32' feeds/amneziawg/kmod-amneziawg/files/000-initial-amneziawg.patch
+          echo 'ccflags-y += -Wno-missing-prototypes -Wno-error' >> feeds/amneziawg/kmod-amneziawg/src/Makefile
+          tail -2 feeds/amneziawg/kmod-amneziawg/src/Makefile
           # apk (OpenWrt main) не принимает версию вида 0.0.1-1 — разносим на PKG_VERSION + PKG_RELEASE
           sed -i 's/^PKG_VERSION:=0.0.1-1$/PKG_VERSION:=0.0.1\nPKG_RELEASE:=1/' feeds/amneziawg/luci-proto-amneziawg/Makefile
           grep -n '^PKG_VERSION\|^PKG_RELEASE' feeds/amneziawg/luci-proto-amneziawg/Makefile

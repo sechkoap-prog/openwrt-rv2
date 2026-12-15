@@ -77,6 +77,10 @@ jobs:
           CONFIG_PACKAGE_kmod-usb-storage-uas=y
           CONFIG_PACKAGE_kmod-fs-ext4=y
           CONFIG_PACKAGE_kmod-fs-exfat=y
+          CONFIG_PACKAGE_kmod-fs-vfat=y
+          CONFIG_PACKAGE_kmod-nls-utf8=y
+          CONFIG_PACKAGE_kmod-nls-cp437=y
+          CONFIG_PACKAGE_kmod-nls-iso8859-1=y
           CONFIG_PACKAGE_kmod-fs-ntfs3=y
           CONFIG_PACKAGE_kmod-fs-ksmbd=y
           CONFIG_PACKAGE_kmod-usb-net-rndis=y
@@ -125,7 +129,7 @@ jobs:
           grep '_DEVICE_.*=y' .config
           grep -E '^CONFIG_PACKAGE_(kmod-amneziawg|tailscale|kmod-rtw88-8821au|xray-core|kmod-nft-tproxy|ksmbd-server|wpad-basic-mbedtls|ucode-mod-zlib)=' .config || true
           MISSING=""
-          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au kmod-rtw88-8822bu kmod-mt76x2u usb-modeswitch; do
+          for p in kmod-brcmfmac kmod-amneziawg kmod-wireguard amneziawg-tools tailscale xray-core kmod-nft-tproxy ksmbd-server ucode-mod-zlib wpad-basic-mbedtls kmod-rtw88-8821au kmod-rtw88-8822bu kmod-mt76x2u usb-modeswitch kmod-fs-vfat; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || MISSING="$MISSING $p"
           done
           if [ -n "$MISSING" ]; then echo "##[warning]Не попали в конфиг:$MISSING"; else echo "Все ключевые пакеты на месте"; fi
